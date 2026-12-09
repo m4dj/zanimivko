@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff7a59" />
+  <title>Zanimivko – Ali ste vedeli?</title>
+
+  <!-- Prijazni otroški pisavi s podporo za šumnike (č, š, ž) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Zgornja vrstica z logotipom in prilagoditvami za otroke -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">🌟</span>
+        <div class="brand-text">
+          <h1>Zanimivko</h1>
+          <p class="tagline">Ali ste vedeli? Za radovedne otroke in družine</p>
+        </div>
+      </div>
+
+      <div class="controls" role="toolbar" aria-label="Nastavitve prikaza">
+        <button
+          id="btn-uppercase"
+          class="tool-btn"
+          type="button"
+          aria-pressed="false"
+          title="Preklopi na VELIKE TISKANE ČRKE za lažje učenje branja"
+        >
+          <span class="tool-icon">AA</span>
+          <span class="tool-label">Velike črke</span>
+        </button>
+
+        <div class="font-size-group" aria-label="Velikost besedila">
+          <button
+            id="btn-font-down"
+            class="tool-btn icon-only"
+            type="button"
+            title="Zmanjšaj besedilo"
+            aria-label="Zmanjšaj besedilo"
+          >
+            A-
+          </button>
+          <button
+            id="btn-font-up"
+            class="tool-btn icon-only"
+            type="button"
+            title="Povečaj besedilo"
+            aria-label="Povečaj besedilo"
+          >
+            A+
+          </button>
+        </div>
+
+        <button
+          id="btn-theme"
+          class="tool-btn icon-only"
+          type="button"
+          aria-pressed="false"
+          title="Dnevni / nočni način"
+          aria-label="Preklopi med dnevno in nočno temo"
+        >
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Vrstica s kategorijami -->
+    <nav class="categories-nav" aria-label="Kategorije zanimivosti">
+      <div id="categories-list" class="categories-list"></div>
+    </nav>
+
+    <!-- Glavna kartica z dejstvom -->
+    <main class="main-stage">
+      <article id="fact-card" class="fact-card" aria-live="polite">
+        <!-- Leva stran v ležečem načinu: slika -->
+        <div class="media-panel">
+          <div class="image-frame">
+            <div id="image-loader" class="image-loader hidden" aria-hidden="true">
+              <div class="spinner"></div>
+              <span>Iščem sliko ...</span>
+            </div>
+            <img
+              id="fact-image"
+              class="fact-image hidden"
+              alt="Ilustracija zanimivosti"
+              loading="eager"
+            />
+            <div id="fallback-illustration" class="fallback-illustration"></div>
+          </div>
+          <div id="image-credit" class="image-credit">Ilustracija</div>
+        </div>
+
+        <!-- Desna stran v ležečem načinu: besedilo in gumbi -->
+        <div class="content-panel">
+          <div class="card-meta">
+            <span id="fact-category-badge" class="category-badge">Kategorija</span>
+            <span id="fact-progress" class="progress-badge" title="Število prebranih dejstev">
+              ⭐ Odkrito: 1
+            </span>
+          </div>
+
+          <div class="eyebrow">💡 ALI STE VEDELI?</div>
+
+          <h2 id="fact-title" class="fact-title">Nalagam zanimivost ...</h2>
+          <p id="fact-text" class="fact-text"></p>
+
+          <div class="source-row">
+            <span class="source-prefix">📚 Vir:</span>
+            <a
+              id="fact-source-link"
+              class="source-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Vir podatkov
+            </a>
+          </div>
+
+          <div class="card-actions">
+            <button id="btn-prev" class="nav-btn secondary" type="button" disabled>
+              ⬅️ Nazaj
+            </button>
+            <button id="btn-next" class="nav-btn primary" type="button">
+              Novo dejstvo! ✨
+            </button>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        Namig: Na telefonu ali tablici lahko podrsaš levo/desno, na tipkovnici pa uporabiš puščici ⬅️ ➡️.
+      </p>
+    </footer>
+  </div>
+
+  <script src="facts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+:root {
+  /* Dnevna (živahna) tema */
+  --bg-page: #fff8ef;
+  --bg-gradient: radial-gradient(circle at top left, #ffe7d6 0%, #fff8ef 45%, #e8f7ff 100%);
+  --bg-card: #ffffff;
+  --bg-panel: #f4f7fb;
+  --bg-pill: #ffffff;
+  --text-main: #1f2937;
+  --text-muted: #5b6475;
+  --border-soft: rgba(31, 41, 55, 0.1);
+  --shadow-card: 0 18px 40px rgba(31, 41, 55, 0.1);
+  --shadow-pill: 0 4px 12px rgba(31, 41, 55, 0.06);
+
+  /* Dinamična barva kategorije (privzeta) */
+  --cat-color: #ff7a59;
+  --cat-bg: rgba(255, 122, 89, 0.14);
+
+  /* Velikost pisave (dinamična) */
+  --fact-size: 1.2rem;
+  --title-size: 1.65rem;
+}
+
+body.dark-mode {
+  /* Nočna tema (prijazna očem pred spanjem) */
+  --bg-page: #111827;
+  --bg-gradient: radial-gradient(circle at top left, #1b263b 0%, #111827 55%, #0f172a 100%);
+  --bg-card: #1e293b;
+  --bg-panel: #0f172a;
+  --bg-pill: #263348;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-soft: rgba(255, 255, 255, 0.12);
+  --shadow-card: 0 20px 44px rgba(0, 0, 0, 0.45);
+  --shadow-pill: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  min-height: 100dvh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Način za VELIKE TISKANE ČRKE */
+body.uppercase-mode .fact-title,
+body.uppercase-mode .fact-text,
+body.uppercase-mode .eyebrow,
+body.uppercase-mode .category-badge,
+body.uppercase-mode .category-pill,
+body.uppercase-mode .nav-btn,
+body.uppercase-mode .source-row,
+body.uppercase-mode .progress-badge,
+body.uppercase-mode .tagline {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  gap: 14px;
+}
+
+/* Zgornja vrstica */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  font-size: 2.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 3px 6px rgba(255, 166, 0, 0.35));
+}
+
+.brand-text h1 {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tagline {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* Orodna vrstica */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.font-size-group {
+  display: flex;
+  gap: 6px;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-pill);
+  color: var(--text-main);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-pill);
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tool-btn.icon-only {
+  min-width: 46px;
+  padding: 0 12px;
+  font-size: 1.05rem;
+}
+
+.tool-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--cat-color);
+}
+
+.tool-btn:active {
+  transform: scale(0.96);
+}
+
+.tool-btn[aria-pressed="true"] {
+  background: var(--cat-color);
+  color: #ffffff;
+  border-color: var(--cat-color);
+}
+
+.tool-icon {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1rem;
+  background: rgba(128, 128, 128, 0.15);
+  padding: 2px 6px;
+  border-radius: 7px;
+}
+
+.tool-btn[aria-pressed="true"] .tool-icon {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Kategorije */
+.categories-nav {
+  width: 100%;
+}
+
+.categories-list {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scrollbar-width: thin;
+}
+
+.category-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-pill);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-pill);
+  transition: all 0.2s ease;
+}
+
+.category-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--pill-color, var(--cat-color));
+}
+
+.category-pill.active {
+  background: var(--pill-color, var(--cat-color));
+  color: #ffffff;
+  border-color: var(--pill-color, var(--cat-color));
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+.pill-emoji {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+/* Glavni oder in kartica */
+.main-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fact-card {
+  width: 100%;
+  background: var(--bg-card);
+  border-radius: 28px;
+  border: 3px solid var(--cat-bg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.fact-card.animating {
+  animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0.4;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Okvir za sliko */
+.media-panel {
+  background: var(--bg-panel);
+  padding: 14px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.image-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--cat-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fact-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.25s ease;
+}
+
+.fallback-illustration {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.fallback-illustration svg {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
+}
+
+.image-loader {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  z-index: 2;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 4px solid var(--cat-bg);
+  border-top-color: var(--cat-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+.image-credit {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Vsebina kartice */
+.content-panel {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 1;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--cat-bg);
+  color: var(--cat-color);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+body.dark-mode .category-badge {
+  background: var(--cat-color);
+  color: #ffffff;
+}
+
+.progress-badge {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: var(--bg-panel);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.eyebrow {
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  color: var(--cat-color);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.fact-title {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: var(--title-size);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.fact-text {
+  font-size: var(--fact-size);
+  line-height: 1.6;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  padding-top: 4px;
+}
+
+.source-link {
+  color: var(--cat-color);
+  text-decoration: none;
+  font-weight: 800;
+  border-bottom: 2px dotted var(--cat-color);
+}
+
+.source-link:hover {
+  opacity: 0.85;
+}
+
+/* Navigacijski gumbi */
+.card-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.nav-btn {
+  min-height: 54px;
+  border-radius: 18px;
+  border: none;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 12px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-btn.primary {
+  flex: 1;
+  background: var(--cat-color);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.nav-btn.secondary {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border: 2px solid var(--border-soft);
+}
+
+.nav-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.nav-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.app-footer {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  padding-top: 4px;
+}
+
+/* =========================================================
+   PRILAGODITEV ZA TABLICE V LEŽEČEM NAČINU (LANDSCAPE) IN PC
+   ========================================================= */
+@media (min-width: 768px) {
+  .categories-list {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 768px) and (orientation: landscape), (min-width: 920px) {
+  .app-shell {
+    padding: 18px 28px 24px;
+    gap: 18px;
+  }
+
+  .fact-card {
+    flex-direction: row;
+    min-height: 440px;
+  }
+
+  .media-panel {
+    width: 46%;
+    padding: 20px;
+    justify-content: center;
+  }
+
+  .image-frame {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 340px;
+  }
+
+  .content-panel {
+    width: 54%;
+    padding: 28px 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tool-label {
+    display: none;
+  }
+  .brand-text h1 {
+    font-size: 1.35rem;
+  }
+  .tagline {
+    font-size: 0.78rem;
+  }
+}
