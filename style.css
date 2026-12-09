@@ -61,7 +61,6 @@ body.uppercase-mode .nav-btn,
 body.uppercase-mode .source-row,
 body.uppercase-mode .progress-badge,
 body.uppercase-mode .total-facts-badge,
-body.uppercase-mode .sound-label,
 body.uppercase-mode .tagline {
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -319,55 +318,6 @@ body.uppercase-mode .tagline {
   max-width: 190px;
   height: auto;
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.1));
-}
-
-/* Gumb za značilen zvok na spodnjem desnem robu slike */
-.sound-btn {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  background: rgba(31, 41, 55, 0.82);
-  color: #ffffff;
-  font-family: "Fredoka", "Nunito", sans-serif;
-  font-size: 0.96rem;
-  font-weight: 600;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-  transition: transform 0.15s ease, background-color 0.2s ease;
-}
-
-.sound-btn:hover {
-  transform: scale(1.05);
-  background: var(--cat-color);
-}
-
-.sound-btn:active {
-  transform: scale(0.95);
-}
-
-.sound-btn.playing {
-  background: var(--cat-color);
-  animation: soundPulse 0.7s ease-in-out infinite alternate;
-}
-
-@keyframes soundPulse {
-  from {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6);
-  }
-  to {
-    transform: scale(1.06);
-    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0);
-  }
 }
 
 .image-loader {
