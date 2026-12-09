@@ -97,7 +97,7 @@
     <!-- Glavna kartica z dejstvom -->
     <main class="main-stage">
       <article id="fact-card" class="fact-card" aria-live="polite">
-        <!-- Leva stran v ležečem načinu: slika + gumb za zvok -->
+        <!-- Leva stran v ležečem načinu: slika -->
         <div class="media-panel">
           <div class="image-frame">
             <div id="image-loader" class="image-loader hidden" aria-hidden="true">
@@ -111,18 +111,6 @@
               loading="eager"
             />
             <div id="fallback-illustration" class="fallback-illustration"></div>
-
-            <!-- Gumb za značilen zvok glede na sliko/vsebino -->
-            <button
-              id="btn-sound"
-              class="sound-btn"
-              type="button"
-              title="Predvajaj značilen zvok za to zanimivost"
-              aria-label="Predvajaj značilen zvok"
-            >
-              <span class="sound-icon" aria-hidden="true">🔊</span>
-              <span class="sound-label">Zvok</span>
-            </button>
           </div>
           <div id="image-credit" class="image-credit">Ilustracija</div>
         </div>
@@ -168,12 +156,11 @@
 
     <footer class="app-footer">
       <p>
-        Namig: Na telefonu ali tablici lahko podrsaš levo/desno, na sliki pa klikneš 🔊 za zvok!
+        Namig: Na telefonu ali tablici lahko podrsaš levo/desno, na tipkovnici pa uporabiš puščici ⬅️ ➡️.
       </p>
     </footer>
   </div>
 
-  <script src="sounds.js"></script>
   <script src="facts.js"></script>
   <script src="app.js"></script>
 </body>
