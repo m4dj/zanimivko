@@ -11,9 +11,11 @@
   const fallbackEl = document.getElementById("fallback-illustration");
   const imageLoaderEl = document.getElementById("image-loader");
   const imageCreditEl = document.getElementById("image-credit");
+  const totalFactsBadgeEl = document.getElementById("total-facts-badge");
 
   const btnPrev = document.getElementById("btn-prev");
   const btnNext = document.getElementById("btn-next");
+  const btnSound = document.getElementById("btn-sound");
   const btnUppercase = document.getElementById("btn-uppercase");
   const btnTheme = document.getElementById("btn-theme");
   const btnFontUp = document.getElementById("btn-font-up");
@@ -34,8 +36,9 @@
   let decks = {}; // Pametno mešanje brez takojšnjega ponavljanja
   let discoveredCount = 0;
   let currentFactRequestId = 0;
+  let currentFact = null;
 
-  // Predpomnilnik za slike (da ne kličemo API-ja dvakrat za isto temo)
+  // Predpomnilnik za slike
   const imageCache = new Map();
 
   // Uporabniške nastavitve iz localStorage
@@ -69,6 +72,16 @@
       decks[catId] = shuffleArray(pool);
     }
     return decks[catId].pop();
+  }
+
+  function updateTotalFactsBadge() {
+    if (!totalFactsBadgeEl) return;
+    if (activeCategory === "mesano") {
+      totalFactsBadgeEl.textContent = `📚 ${FACTS.length} dejstev`;
+    } else {
+      const catCount = FACTS.filter((f) => f.category === activeCategory).length;
+      totalFactsBadgeEl.textContent = `📚 ${catCount} / ${FACTS.length} dejstev`;
+    }
   }
 
   // --- NASTAVITVE PRIKAZA ---
@@ -105,7 +118,30 @@
   function selectCategory(catId) {
     activeCategory = catId;
     renderCategories();
+    updateTotalFactsBadge();
     goToNextFact();
+  }
+
+  // --- ZVOK ---
+  function resetSoundButton() {
+    if (typeof SoundEngine !== "undefined") {
+      SoundEngine.stop();
+    }
+    if (btnSound) {
+      btnSound.classList.remove("playing");
+    }
+  }
+
+  function playCurrentFactSound() {
+    if (!currentFact || typeof SoundEngine === "undefined") return;
+    btnSound.classList.add("playing");
+    SoundEngine.play(
+      currentFact.soundType || "sparkle",
+      currentFact.soundUrl || null,
+      () => {
+        btnSound.classList.remove("playing");
+      }
+    );
   }
 
   // --- VARNO PRIDOBIVANJE SLIK IZ SPLETNIH BAZ ---
@@ -131,7 +167,6 @@
     const data = await res.json();
     const items = data?.collection?.items;
     if (!items || items.length === 0) return null;
-    // Izberemo prvo varno NASA sliko
     for (const item of items) {
       const link = item?.links?.find((l) => l.render === "image" && l.href);
       if (link) return link.href;
@@ -140,7 +175,6 @@
   }
 
   async function loadFactImage(fact, catObj, requestId) {
-    // Pripravimo nadomestno SVG ilustracijo za vsak primer
     fallbackEl.innerHTML = catObj.svg;
 
     const cacheKey = fact.id;
@@ -154,7 +188,6 @@
       return;
     }
 
-    // Prikažemo nalaganje
     factImageEl.classList.add("hidden");
     fallbackEl.classList.add("hidden");
     imageLoaderEl.classList.remove("hidden");
@@ -164,7 +197,6 @@
     let credit = "";
 
     try {
-      // Za vesolje najprej poskusimo NASA Image Library, nato Wikipedio
       if (fact.nasaQuery) {
         foundUrl = await fetchNasaImage(fact.nasaQuery);
         if (foundUrl) credit = "📷 Slika: NASA Image Library";
@@ -178,7 +210,6 @@
       foundUrl = null;
     }
 
-    // Če je uporabnik medtem že kliknil na naslednje dejstvo, prekinemo
     if (requestId !== currentFactRequestId) return;
 
     imageCache.set(cacheKey, { url: foundUrl, credit });
@@ -218,10 +249,12 @@
   function renderFact(fact) {
     currentFactRequestId += 1;
     const reqId = currentFactRequestId;
+    currentFact = fact;
+
+    resetSoundButton();
 
     const catObj = getCategoryById(fact.category);
 
-    // Nastavimo barvo teme kartice glede na kategorijo dejstva
     document.documentElement.style.setProperty("--cat-color", catObj.color);
     document.documentElement.style.setProperty("--cat-bg", catObj.bg);
 
@@ -235,12 +268,10 @@
 
     factProgressEl.textContent = `⭐ Odkrito: ${discoveredCount}`;
 
-    // Gumb Nazaj
     btnPrev.disabled = historyIndex <= 0;
 
-    // Nežna animacija kartice
     factCardEl.classList.remove("animating");
-    void factCardEl.offsetWidth; // Ponastavi CSS animacijo
+    void factCardEl.offsetWidth;
     factCardEl.classList.add("animating");
 
     loadFactImage(fact, catObj, reqId);
@@ -270,6 +301,7 @@
   // --- DOGODKI ---
   btnNext.addEventListener("click", goToNextFact);
   btnPrev.addEventListener("click", goToPrevFact);
+  btnSound.addEventListener("click", playCurrentFactSound);
 
   btnUppercase.addEventListener("click", () => {
     isUppercase = !isUppercase;
@@ -299,13 +331,12 @@
     }
   });
 
-  // Podpora za tipkovnico (puščici levo/desno)
   document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") goToNextFact();
     if (e.key === "ArrowLeft") goToPrevFact();
   });
 
-  // Podpora za poteg s prstom (swipe) na tablicah in telefonih
+  // Podpora za poteg s prstom (swipe)
   let touchStartX = 0;
   let touchStartY = 0;
 
@@ -323,7 +354,6 @@
     (e) => {
       const dx = e.changedTouches[0].screenX - touchStartX;
       const dy = e.changedTouches[0].screenY - touchStartY;
-      // Prepoznamo vodoravni poteg, če ni bil navpični pomik strani
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         if (dx < 0) {
           goToNextFact();
@@ -338,5 +368,6 @@
   // Zagon aplikacije
   applySettings();
   renderCategories();
+  updateTotalFactsBadge();
   goToNextFact();
 })();
