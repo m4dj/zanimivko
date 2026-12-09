@@ -1,0 +1,19 @@
+{
+  "name": "Zanimivko – Ali ste vedeli?",
+  "short_name": "Zanimivko",
+  "description": "Zabavna in poučna dejstva za otroke ter vso družino.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff8ef",
+  "theme_color": "#ff7a59",
+  "lang": "sl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
