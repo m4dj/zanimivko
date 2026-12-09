@@ -4,7 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ff7a59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Zanimivko" />
   <title>Zanimivko – Ali ste vedeli?</title>
+
+  <!-- Ikone in PWA manifest za bližnjico na telefonu -->
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
 
   <!-- Prijazni otroški pisavi s podporo za šumnike (č, š, ž) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +25,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Zgornja vrstica z logotipom in prilagoditvami za otroke -->
+    <!-- Zgornja vrstica z logotipom, prilagoditvami in števcem vseh dejstev -->
     <header class="top-bar">
       <div class="brand">
         <span class="brand-logo" aria-hidden="true">🌟</span>
@@ -70,6 +78,14 @@
         >
           🌙
         </button>
+
+        <span
+          id="total-facts-badge"
+          class="total-facts-badge"
+          title="Število dejstev na voljo v bazi"
+        >
+          📚 105 dejstev
+        </span>
       </div>
     </header>
 
@@ -81,7 +97,7 @@
     <!-- Glavna kartica z dejstvom -->
     <main class="main-stage">
       <article id="fact-card" class="fact-card" aria-live="polite">
-        <!-- Leva stran v ležečem načinu: slika -->
+        <!-- Leva stran v ležečem načinu: slika + gumb za zvok -->
         <div class="media-panel">
           <div class="image-frame">
             <div id="image-loader" class="image-loader hidden" aria-hidden="true">
@@ -95,6 +111,18 @@
               loading="eager"
             />
             <div id="fallback-illustration" class="fallback-illustration"></div>
+
+            <!-- Gumb za značilen zvok glede na sliko/vsebino -->
+            <button
+              id="btn-sound"
+              class="sound-btn"
+              type="button"
+              title="Predvajaj značilen zvok za to zanimivost"
+              aria-label="Predvajaj značilen zvok"
+            >
+              <span class="sound-icon" aria-hidden="true">🔊</span>
+              <span class="sound-label">Zvok</span>
+            </button>
           </div>
           <div id="image-credit" class="image-credit">Ilustracija</div>
         </div>
@@ -103,7 +131,7 @@
         <div class="content-panel">
           <div class="card-meta">
             <span id="fact-category-badge" class="category-badge">Kategorija</span>
-            <span id="fact-progress" class="progress-badge" title="Število prebranih dejstev">
+            <span id="fact-progress" class="progress-badge" title="Število prebranih dejstev v tej seji">
               ⭐ Odkrito: 1
             </span>
           </div>
@@ -140,11 +168,12 @@
 
     <footer class="app-footer">
       <p>
-        Namig: Na telefonu ali tablici lahko podrsaš levo/desno, na tipkovnici pa uporabiš puščici ⬅️ ➡️.
+        Namig: Na telefonu ali tablici lahko podrsaš levo/desno, na sliki pa klikneš 🔊 za zvok!
       </p>
     </footer>
   </div>
 
+  <script src="sounds.js"></script>
   <script src="facts.js"></script>
   <script src="app.js"></script>
 </body>
