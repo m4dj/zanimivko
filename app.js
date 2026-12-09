@@ -36,7 +36,7 @@
   let discoveredCount = 0;
   let currentFactRequestId = 0;
 
-  // Predpomnilnik za slike
+  // Predpomnilnik za uspešno naložene slike
   const imageCache = new Map();
 
   // Uporabniške nastavitve iz localStorage
@@ -120,34 +120,119 @@
     goToNextFact();
   }
 
-  // --- VARNO PRIDOBIVANJE SLIK IZ SPLETNIH BAZ ---
-  async function fetchWikiImage(topic) {
-    const url = `https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=800&redirects=1&format=json&origin=*&titles=${encodeURIComponent(
-      topic
-    )}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("Wikipedia API error");
-    const data = await res.json();
-    const pages = data?.query?.pages;
-    if (!pages) return null;
-    const firstPage = Object.values(pages)[0];
-    return firstPage?.thumbnail?.source || null;
+  // --- VARNO PRIDOBIVANJE SLIK S ČASOVNO OMEJITVIJO ---
+  async function fetchWithTimeout(url, timeoutMs = 6000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
-  async function fetchNasaImage(query) {
-    const url = `https://images-api.nasa.gov/search?q=${encodeURIComponent(
-      query
-    )}&media_type=image`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error("NASA API error");
-    const data = await res.json();
-    const items = data?.collection?.items;
-    if (!items || items.length === 0) return null;
-    for (const item of items) {
-      const link = item?.links?.find((l) => l.render === "image" && l.href);
-      if (link) return link.href;
+  async function fetchWikiCandidates(topic) {
+    const candidates = [];
+
+    // 1. Wikipedia REST v1 (preverjena standardna sličica brez 429 omejitev)
+    try {
+      const restUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
+        topic
+      )}`;
+      const res = await fetchWithTimeout(restUrl, 6000);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.thumbnail?.source) {
+          candidates.push({
+            url: data.thumbnail.source,
+            credit: "📷 Slika: Wikipedia / Wikimedia Commons"
+          });
+        }
+        if (data?.originalimage?.source) {
+          candidates.push({
+            url: data.originalimage.source,
+            credit: "📷 Slika: Wikipedia / Wikimedia Commons"
+          });
+        }
+      }
+    } catch (e) {}
+
+    // 2. Rezerva: Action API s standardno velikostjo 500 px
+    if (candidates.length === 0) {
+      try {
+        const actionUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=500&redirects=1&format=json&origin=*&titles=${encodeURIComponent(
+          topic
+        )}`;
+        const res = await fetchWithTimeout(actionUrl, 6000);
+        if (res.ok) {
+          const data = await res.json();
+          const pages = data?.query?.pages;
+          const firstPage = pages ? Object.values(pages)[0] : null;
+          if (firstPage?.thumbnail?.source) {
+            candidates.push({
+              url: firstPage.thumbnail.source,
+              credit: "📷 Slika: Wikipedia / Wikimedia Commons"
+            });
+          }
+        }
+      } catch (e) {}
     }
-    return null;
+
+    return candidates;
+  }
+
+  async function fetchNasaCandidates(query) {
+    try {
+      const url = `https://images-api.nasa.gov/search?q=${encodeURIComponent(
+        query
+      )}&media_type=image`;
+      const res = await fetchWithTimeout(url, 6000);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const items = data?.collection?.items;
+      if (!items || items.length === 0) return [];
+      const results = [];
+      for (const item of items) {
+        const link = item?.links?.find((l) => l.render === "image" && l.href);
+        if (link) {
+          results.push({
+            url: link.href,
+            credit: "📷 Slika: NASA Image Library"
+          });
+          if (results.length >= 2) break;
+        }
+      }
+      return results;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function tryImageCandidates(candidates, idx, catName, requestId, cacheKey) {
+    if (requestId !== currentFactRequestId) return;
+
+    if (!candidates || idx >= candidates.length) {
+      showFallbackIllustration(catName);
+      return;
+    }
+
+    const item = candidates[idx];
+
+    factImageEl.onload = () => {
+      if (requestId !== currentFactRequestId) return;
+      imageCache.set(cacheKey, item);
+      imageLoaderEl.classList.add("hidden");
+      fallbackEl.classList.add("hidden");
+      factImageEl.classList.remove("hidden");
+      imageCreditEl.textContent = item.credit;
+    };
+
+    factImageEl.onerror = () => {
+      if (requestId !== currentFactRequestId) return;
+      tryImageCandidates(candidates, idx + 1, catName, requestId, cacheKey);
+    };
+
+    factImageEl.src = item.url;
   }
 
   async function loadFactImage(fact, catObj, requestId) {
@@ -156,11 +241,7 @@
     const cacheKey = fact.id;
     if (imageCache.has(cacheKey)) {
       const cached = imageCache.get(cacheKey);
-      if (cached && cached.url) {
-        showRemoteImage(cached.url, cached.credit, requestId);
-      } else {
-        showFallbackIllustration(catObj.name);
-      }
+      tryImageCandidates([cached], 0, catObj.name, requestId, cacheKey);
       return;
     }
 
@@ -169,49 +250,21 @@
     imageLoaderEl.classList.remove("hidden");
     imageCreditEl.textContent = "Nalagam fotografijo ...";
 
-    let foundUrl = null;
-    let credit = "";
+    let candidates = [];
 
-    try {
-      if (fact.nasaQuery) {
-        foundUrl = await fetchNasaImage(fact.nasaQuery);
-        if (foundUrl) credit = "📷 Slika: NASA Image Library";
-      }
+    if (fact.nasaQuery) {
+      const nasaList = await fetchNasaCandidates(fact.nasaQuery);
+      candidates = candidates.concat(nasaList);
+    }
 
-      if (!foundUrl && fact.wikiTopic) {
-        foundUrl = await fetchWikiImage(fact.wikiTopic);
-        if (foundUrl) credit = "📷 Slika: Wikipedia / Wikimedia Commons";
-      }
-    } catch (err) {
-      foundUrl = null;
+    if (fact.wikiTopic) {
+      const wikiList = await fetchWikiCandidates(fact.wikiTopic);
+      candidates = candidates.concat(wikiList);
     }
 
     if (requestId !== currentFactRequestId) return;
 
-    imageCache.set(cacheKey, { url: foundUrl, credit });
-
-    if (foundUrl) {
-      showRemoteImage(foundUrl, credit, requestId);
-    } else {
-      showFallbackIllustration(catObj.name);
-    }
-  }
-
-  function showRemoteImage(url, credit, requestId) {
-    factImageEl.onload = () => {
-      if (requestId !== currentFactRequestId) return;
-      imageLoaderEl.classList.add("hidden");
-      fallbackEl.classList.add("hidden");
-      factImageEl.classList.remove("hidden");
-      imageCreditEl.textContent = credit;
-    };
-
-    factImageEl.onerror = () => {
-      if (requestId !== currentFactRequestId) return;
-      showFallbackIllustration();
-    };
-
-    factImageEl.src = url;
+    tryImageCandidates(candidates, 0, catObj.name, requestId, cacheKey);
   }
 
   function showFallbackIllustration(catName = "Zanimivko") {
