@@ -15,7 +15,6 @@
 
   const btnPrev = document.getElementById("btn-prev");
   const btnNext = document.getElementById("btn-next");
-  const btnSound = document.getElementById("btn-sound");
   const btnUppercase = document.getElementById("btn-uppercase");
   const btnTheme = document.getElementById("btn-theme");
   const btnFontUp = document.getElementById("btn-font-up");
@@ -36,7 +35,6 @@
   let decks = {}; // Pametno mešanje brez takojšnjega ponavljanja
   let discoveredCount = 0;
   let currentFactRequestId = 0;
-  let currentFact = null;
 
   // Predpomnilnik za slike
   const imageCache = new Map();
@@ -120,28 +118,6 @@
     renderCategories();
     updateTotalFactsBadge();
     goToNextFact();
-  }
-
-  // --- ZVOK ---
-  function resetSoundButton() {
-    if (typeof SoundEngine !== "undefined") {
-      SoundEngine.stop();
-    }
-    if (btnSound) {
-      btnSound.classList.remove("playing");
-    }
-  }
-
-  function playCurrentFactSound() {
-    if (!currentFact || typeof SoundEngine === "undefined") return;
-    btnSound.classList.add("playing");
-    SoundEngine.play(
-      currentFact.soundType || "sparkle",
-      currentFact.soundUrl || null,
-      () => {
-        btnSound.classList.remove("playing");
-      }
-    );
   }
 
   // --- VARNO PRIDOBIVANJE SLIK IZ SPLETNIH BAZ ---
@@ -249,9 +225,6 @@
   function renderFact(fact) {
     currentFactRequestId += 1;
     const reqId = currentFactRequestId;
-    currentFact = fact;
-
-    resetSoundButton();
 
     const catObj = getCategoryById(fact.category);
 
@@ -301,7 +274,6 @@
   // --- DOGODKI ---
   btnNext.addEventListener("click", goToNextFact);
   btnPrev.addEventListener("click", goToPrevFact);
-  btnSound.addEventListener("click", playCurrentFactSound);
 
   btnUppercase.addEventListener("click", () => {
     isUppercase = !isUppercase;
