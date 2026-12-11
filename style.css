@@ -562,3 +562,8 @@ body.dark-mode .category-badge {
     padding: 0 10px;
   }
 }
+.footer-credit {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
